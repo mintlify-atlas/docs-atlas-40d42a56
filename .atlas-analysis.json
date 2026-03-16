@@ -1,0 +1,50 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "imagemin CLI",
+  "projectDescription": "A command-line tool for minifying images seamlessly using configurable plugins for PNG, JPEG, GIF, SVG, and WebP formats.",
+  "theme": "palm",
+  "primaryColor": "#22C55E",
+  "lightColor": "#DCFCE7",
+  "darkColor": "#15803D",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "installation"]
+          },
+          {
+            "group": "Usage",
+            "pages": ["usage/basic-usage", "usage/stdin-stdout", "usage/plugins"]
+          },
+          {
+            "group": "Reference",
+            "pages": ["reference/cli-options", "reference/supported-formats"]
+          },
+          {
+            "group": "Guides",
+            "pages": ["guides/batch-processing", "guides/custom-plugins", "guides/troubleshooting"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Minify PNG, JPEG, GIF, SVG, and WebP images from the command line",
+    "Support for glob patterns to process multiple files at once",
+    "Pipe input/output via stdin and stdout",
+    "Configurable plugins with per-plugin option passing",
+    "Output directory support for batch processing",
+    "Default plugins: gifsicle, jpegtran, optipng, svgo",
+    "Extensible via third-party imagemin plugins"
+  ],
+  "publicApiSurface": [
+    "imagemin <path|glob> ... --out-dir=<dir>",
+    "--plugin, -p <name>  Override the default plugins",
+    "--out-dir, -o <dir>  Output directory",
+    "--plugin.<name>.<option>=<value>  Pass options to a specific plugin",
+    "stdin → imagemin → stdout (pipe mode)"
+  ]
+}
