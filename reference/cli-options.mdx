@@ -1,0 +1,107 @@
+---
+title: CLI options
+description: Complete reference for all imagemin CLI flags and arguments.
+---
+
+## Usage
+
+```bash
+imagemin <path|glob> ... --out-dir=build [--plugin=<name> ...]
+imagemin <file> > <output>
+cat <file> | imagemin > <output>
+```
+
+## Positional arguments
+
+<ParamField path="path|glob" type="string[]" required>
+  One or more file paths or glob patterns to minify. You can pass multiple paths separated by spaces. Required unless piping from stdin.
+</ParamField>
+
+## Flags
+
+<ParamField query="--plugin" type="string[]" default="gifsicle, jpegtran, optipng, svgo">
+  Override the default plugins. Specify the flag multiple times to use more than one plugin. Each name maps to the `imagemin-<name>` npm package.
+
+  Short flag: `-p`
+
+  Default plugins loaded when this flag is omitted:
+  - `gifsicle` — GIF optimization via `imagemin-gifsicle`
+  - `jpegtran` — JPEG optimization via `imagemin-jpegtran`
+  - `optipng` — PNG optimization via `imagemin-optipng`
+  - `svgo` — SVG optimization via `imagemin-svgo`
+</ParamField>
+
+<ParamField query="--out-dir" type="string">
+  Output directory for minified files. When omitted, output is written to stdout (single-file mode only).
+
+  Short flag: `-o`
+</ParamField>
+
+<ParamField query="--plugin.<name>.<option>" type="string">
+  Pass an option directly to a specific plugin. Repeat the flag to provide multiple values — they are collected into an array.
+
+  The `<name>` segment must match the plugin name passed to `--plugin`.
+
+  ```bash
+  # Single value
+  imagemin foo.png --plugin.webp.quality=95 > foo.webp
+
+  # Multiple values become an array
+  imagemin foo.png --plugin.pngquant.quality=0.1 --plugin.pngquant.quality=0.2 > foo-optimized.png
+  ```
+
+  <Note>
+    On non-Windows platforms you can use brace expansion as a shorthand for array arguments:
+
+    ```bash
+    imagemin foo.png --plugin.pngquant.quality={0.1,0.2} > foo-optimized.png
+    ```
+  </Note>
+</ParamField>
+
+## Built-in flags
+
+The following flags are provided automatically by [meow](https://github.com/sindresorhus/meow), the CLI framework used by imagemin.
+
+<ParamField query="--help">
+  Print the usage information and exit.
+</ParamField>
+
+<ParamField query="--version">
+  Print the version number and exit.
+</ParamField>
+
+## Examples
+
+<CodeGroup>
+
+```bash Minify a directory
+imagemin images/* --out-dir=build
+```
+
+```bash Minify to stdout
+imagemin foo.png > foo-optimized.png
+```
+
+```bash Pipe from stdin
+cat foo.png | imagemin > foo-optimized.png
+```
+
+```bash Override plugin
+imagemin foo.png --plugin=pngquant > foo-optimized.png
+```
+
+```bash Plugin with multiple option values
+imagemin foo.png --plugin.pngquant.quality=0.1 --plugin.pngquant.quality=0.2 > foo-optimized.png
+```
+
+```bash Plugin with multiple option values (brace expansion)
+# Non-Windows platforms may support this shorthand
+imagemin foo.png --plugin.pngquant.quality={0.1,0.2} > foo-optimized.png
+```
+
+```bash Convert to WebP
+imagemin foo.png --plugin.webp.quality=95 --plugin.webp.preset=icon > foo-icon.webp
+```
+
+</CodeGroup>

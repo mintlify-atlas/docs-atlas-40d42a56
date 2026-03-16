@@ -1,0 +1,94 @@
+---
+title: Installation
+description: Install imagemin CLI globally and verify it works on your machine.
+---
+
+## Requirements
+
+imagemin CLI requires **Node.js 18 or later**. Check your version before installing:
+
+```bash
+node --version
+```
+
+## Install globally
+
+Install the `imagemin` command globally using your preferred package manager:
+
+<CodeGroup>
+
+```bash npm
+npm install -g imagemin-cli
+```
+
+```bash yarn
+yarn global add imagemin-cli
+```
+
+```bash pnpm
+pnpm add -g imagemin-cli
+```
+
+</CodeGroup>
+
+## Verify the installation
+
+Confirm the command is available:
+
+```bash
+imagemin --version
+```
+
+Run `--help` to see all options:
+
+```bash
+imagemin --help
+```
+
+Output:
+
+```text
+Usage
+  $ imagemin <path|glob> ... --out-dir=build [--plugin=<name> ...]
+  $ imagemin <file> > <output>
+  $ cat <file> | imagemin > <output>
+
+Options
+  --plugin, -p   Override the default plugins
+  --out-dir, -o  Output directory
+
+Examples
+  $ imagemin images/* --out-dir=build
+  $ imagemin foo.png > foo-optimized.png
+  $ cat foo.png | imagemin > foo-optimized.png
+  $ imagemin foo.png --plugin=pngquant > foo-optimized.png
+  $ imagemin foo.png --plugin.pngquant.quality=0.1 --plugin.pngquant.quality=0.2 > foo-optimized.png
+  $ imagemin foo.png --plugin.webp.quality=95 --plugin.webp.preset=icon > foo-icon.webp
+```
+
+## Default plugins
+
+The following plugins are installed automatically as optional dependencies alongside imagemin CLI:
+
+- `imagemin-gifsicle` — GIF optimization
+- `imagemin-jpegtran` — JPEG optimization
+- `imagemin-optipng` — PNG optimization
+- `imagemin-svgo` — SVG optimization
+
+<Tip>You do not need to install these plugins separately. They are included when you install `imagemin-cli`.</Tip>
+
+## Install additional plugins
+
+To use a plugin beyond the defaults — such as `imagemin-pngquant` for lossy PNG compression or `imagemin-webp` for WebP conversion — install it globally alongside the CLI:
+
+```bash
+npm install -g imagemin-pngquant
+```
+
+Then pass it with the `--plugin` flag:
+
+```bash
+imagemin foo.png --plugin=pngquant > foo-optimized.png
+```
+
+See [Plugins](/usage/plugins) for details on passing plugin options.

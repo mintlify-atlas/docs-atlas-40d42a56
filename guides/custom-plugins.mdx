@@ -1,0 +1,119 @@
+---
+title: Custom plugins
+description: Extend imagemin with community plugins to control compression quality, convert to WebP, and more.
+---
+
+By default, imagemin uses four plugins: `gifsicle`, `jpegtran`, `optipng`, and `svgo`. You can override these defaults with any community plugin to get finer control over compression.
+
+## How plugins work
+
+When you pass `--plugin=<name>`, imagemin dynamically loads the package `imagemin-<name>` at runtime:
+
+```js
+const { default: _plugin } = await import(`imagemin-${plugin}`);
+```
+
+This means every plugin must be installed as a separate npm package before you can use it.
+
+## Install a plugin
+
+<Steps>
+  <Step title="Install the plugin globally">
+    ```bash
+    npm install -g imagemin-pngquant
+    ```
+  </Step>
+  <Step title="Use the plugin with imagemin">
+    ```bash
+    imagemin foo.png --plugin=pngquant > foo-optimized.png
+    ```
+  </Step>
+</Steps>
+
+## Combine multiple plugins
+
+Pass `--plugin` multiple times to apply more than one plugin in sequence:
+
+```bash
+imagemin foo.png --plugin=pngquant --plugin=svgo > foo-optimized.png
+```
+
+<Note>
+When you specify any `--plugin` flag, it completely overrides the default plugin set (`gifsicle`, `jpegtran`, `optipng`, `svgo`). Only the plugins you specify will be used.
+</Note>
+
+## Pass options to a plugin
+
+Use dot notation to set options for a specific plugin.
+
+### Multiple values for the same option
+
+Some options (like `quality` ranges) accept an array. You can pass them in two ways:
+
+<Tabs>
+  <Tab title="Repeated flags (all platforms)">
+    ```bash
+    imagemin foo.png --plugin.pngquant.quality=0.1 --plugin.pngquant.quality=0.2 > foo-optimized.png
+    ```
+  </Tab>
+  <Tab title="Brace expansion (non-Windows)">
+    ```bash
+    imagemin foo.png --plugin.pngquant.quality={0.1,0.2} > foo-optimized.png
+    ```
+
+    <Warning>
+    Brace expansion `{0.1,0.2}` is a shell feature available on macOS and Linux. It does not work on Windows cmd or PowerShell. Use the repeated-flag form on Windows.
+    </Warning>
+  </Tab>
+</Tabs>
+
+### Single option values
+
+```bash
+imagemin foo.png --plugin.webp.quality=95 --plugin.webp.preset=icon > foo-icon.webp
+```
+
+## Convert images to WebP
+
+Use `imagemin-webp` to convert images to the WebP format:
+
+```bash
+npm install -g imagemin-webp
+imagemin foo.png --plugin.webp.quality=95 --plugin.webp.preset=icon > foo-icon.webp
+```
+
+<Tip>
+Set the output filename extension to `.webp` when redirecting to stdout so the file is recognized correctly by browsers and tools.
+</Tip>
+
+## Popular plugins
+
+<CardGroup cols={2}>
+  <Card title="imagemin-pngquant" icon="image">
+    Lossy PNG compression using pngquant. Supports quality ranges for aggressive file size reduction.
+  </Card>
+  <Card title="imagemin-webp" icon="image">
+    Converts images to WebP format. Supports quality, preset, lossless, and other WebP encoder options.
+  </Card>
+  <Card title="imagemin-mozjpeg" icon="image">
+    Lossy JPEG compression using Mozilla's mozjpeg encoder. Produces smaller files than the default `jpegtran` plugin.
+  </Card>
+  <Card title="imagemin-zopfli" icon="image">
+    Lossless PNG compression using the Zopfli algorithm. Slower than optipng but produces smaller output files.
+  </Card>
+</CardGroup>
+
+## What happens when a plugin is not installed
+
+If you reference a plugin that is not installed, imagemin prints an error and exits:
+
+```
+Unknown plugin: pngquant
+
+Did you forget to install the plugin?
+You can install it with:
+
+  $ npm install -g imagemin-pngquant
+```
+
+Install the missing package globally and re-run your command.

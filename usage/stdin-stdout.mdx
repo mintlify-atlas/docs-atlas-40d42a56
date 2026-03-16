@@ -1,0 +1,59 @@
+---
+title: Stdin/stdout
+description: Pipe images into imagemin via stdin or redirect compressed output to stdout for use in shell pipelines.
+---
+
+imagemin CLI reads binary image data from stdin and writes compressed data to stdout. This lets you integrate imagemin into shell pipelines without creating intermediate files.
+
+## Pipe from stdin
+
+Use `cat` (or any program that writes to stdout) to pipe an image into imagemin:
+
+```bash
+cat foo.png | imagemin > foo-optimized.png
+```
+
+The compressed image is written to `foo-optimized.png`.
+
+## Write directly to stdout
+
+You can also redirect output from a named file:
+
+```bash
+imagemin foo.png > foo-optimized.png
+```
+
+Both forms produce identical output. Use whichever fits your pipeline.
+
+## How it works internally
+
+When imagemin detects data on stdin, it reads the full binary buffer using [`get-stdin`](https://github.com/sindresorhus/get-stdin) and passes it directly to `imagemin.buffer()`:
+
+```js
+process.stdout.write(await imagemin.buffer(input, {plugins}));
+```
+
+No temporary files are created. The compressed bytes are written straight to stdout.
+
+## Use cases
+
+<CardGroup cols={2}>
+  <Card title="Shell pipelines" icon="terminal">
+    Chain imagemin with other tools. For example, download an image and compress it in a single pipeline without writing intermediate files to disk.
+  </Card>
+  <Card title="CI/CD workflows" icon="arrow-right-arrow-left">
+    Compress images as part of a build step by piping assets through imagemin and redirecting output to the destination path.
+  </Card>
+</CardGroup>
+
+## Limitations
+
+<Warning>Stdin/stdout mode only works with a single file. You cannot pipe multiple images through stdin or write multiple compressed files to stdout.</Warning>
+
+If you need to compress multiple files, use `--out-dir`:
+
+```bash
+imagemin images/* --out-dir=build
+```
+
+See [Basic usage](/usage/basic-usage) for details.

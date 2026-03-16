@@ -1,0 +1,42 @@
+---
+title: Introduction
+description: imagemin CLI is a command-line tool for compressing images with no configuration required.
+---
+
+imagemin CLI wraps the [imagemin](https://github.com/imagemin/imagemin) Node.js API and exposes it as a single `imagemin` command. You point it at images, and it returns smaller files — no config files, no build setup, just compression.
+
+<Note>imagemin CLI requires Node.js 18 or later.</Note>
+
+## What you can do
+
+<CardGroup cols={2}>
+  <Card title="Basic usage" icon="terminal" href="/usage/basic-usage">
+    Minify images from a glob pattern and write output to a directory.
+  </Card>
+  <Card title="Stdin/stdout" icon="arrow-right-arrow-left" href="/usage/stdin-stdout">
+    Pipe images through imagemin in shell scripts and pipelines.
+  </Card>
+  <Card title="Plugins" icon="puzzle-piece" href="/usage/plugins">
+    Override default plugins or pass per-plugin options to tune compression.
+  </Card>
+  <Card title="Batch processing" icon="layer-group" href="/guides/batch-processing">
+    Process entire directories of mixed image formats in one command.
+  </Card>
+</CardGroup>
+
+## Default plugins
+
+imagemin CLI ships with four plugins installed as optional dependencies. Each plugin handles a specific image format:
+
+| Format | Plugin               | What it does                              |
+|--------|----------------------|-------------------------------------------|
+| GIF    | `imagemin-gifsicle`  | Optimizes GIF files using Gifsicle        |
+| JPEG   | `imagemin-jpegtran`  | Losslessly compresses JPEG files          |
+| PNG    | `imagemin-optipng`   | Reduces PNG file size with OptiPNG        |
+| SVG    | `imagemin-svgo`      | Cleans and compresses SVG markup          |
+
+The CLI automatically selects the right plugin based on each file's format. You can override any plugin or pass custom options — see [Plugins](/usage/plugins).
+
+## How it relates to the imagemin Node.js API
+
+The CLI is a thin wrapper around the [`imagemin`](https://github.com/imagemin/imagemin) package. Everything the CLI does, you can also do programmatically in Node.js. The CLI is the right choice when you want to compress images from a terminal, a shell script, or a build pipeline without writing code. Use the Node.js API directly when you need finer control over plugin configuration or want to integrate compression into a larger application.

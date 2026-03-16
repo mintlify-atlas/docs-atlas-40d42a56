@@ -1,0 +1,64 @@
+---
+title: Supported formats
+description: Image formats that imagemin can optimize and the plugins that handle each one.
+---
+
+imagemin determines how to process a file based on the plugin you use, not the file extension directly. Each plugin targets a specific format; when a plugin is active, it processes the files it understands and passes the rest through unchanged.
+
+## Default plugins
+
+The following formats are supported out of the box. Their plugins are installed as optional dependencies of `imagemin-cli` and are loaded automatically.
+
+| Format | Extension | Default plugin | npm package |
+|--------|-----------|----------------|-------------|
+| JPEG | `.jpg`, `.jpeg` | jpegtran | `imagemin-jpegtran` |
+| PNG | `.png` | optipng | `imagemin-optipng` |
+| GIF | `.gif` | gifsicle | `imagemin-gifsicle` |
+| SVG | `.svg` | svgo | `imagemin-svgo` |
+
+## Optional formats
+
+The formats below are not included in the default plugin set. You must install the corresponding package and pass it via `--plugin`.
+
+| Format | Extension | Plugin | npm package |
+|--------|-----------|--------|-------------|
+| WebP | `.webp` | webp | `imagemin-webp` |
+
+### Using WebP
+
+<Steps>
+  <Step title="Install the plugin">
+    ```bash
+    npm install -g imagemin-webp
+    ```
+  </Step>
+  <Step title="Run imagemin with the webp plugin">
+    ```bash
+    imagemin foo.png --plugin=webp > foo.webp
+    ```
+
+    Pass plugin options using dot notation:
+
+    ```bash
+    imagemin foo.png --plugin.webp.quality=95 --plugin.webp.preset=icon > foo-icon.webp
+    ```
+  </Step>
+</Steps>
+
+<Warning>
+  WebP output requires that `imagemin-webp` is available in the global npm prefix. Plugins are loaded dynamically at runtime from your global npm packages.
+</Warning>
+
+## How plugins are loaded
+
+Plugins are resolved dynamically at runtime from your global npm environment. When you run imagemin, it attempts to load each plugin listed in `--plugin` (or the defaults) from globally installed packages. If a required plugin is not installed, imagemin will throw an error.
+
+<Tip>
+  If you are using a local project, you can also install plugins as local dependencies and run imagemin via an npm script or `npx`.
+</Tip>
+
+## Additional formats
+
+You can support additional image formats by installing community imagemin plugins. Any package that follows the `imagemin-<name>` convention can be used with the `--plugin=<name>` flag.
+
+Browse the [npm registry](https://www.npmjs.com/search?q=imagemin-) for available community plugins.

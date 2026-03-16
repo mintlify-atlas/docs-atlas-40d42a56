@@ -1,0 +1,122 @@
+---
+title: Plugins
+description: Understand the default plugins, override them, and pass per-plugin options to tune compression.
+---
+
+imagemin CLI uses plugins to compress each image format. Plugins are loaded automatically based on the names you provide.
+
+## Default plugins
+
+When you run `imagemin` without `--plugin`, four plugins are active:
+
+| Format | Plugin                | Description                      |
+|--------|-----------------------|----------------------------------|
+| GIF    | `imagemin-gifsicle`   | Optimizes GIF files              |
+| JPEG   | `imagemin-jpegtran`   | Losslessly compresses JPEG files |
+| PNG    | `imagemin-optipng`    | Reduces PNG file size            |
+| SVG    | `imagemin-svgo`       | Cleans and compresses SVG markup |
+
+These plugins are installed automatically as optional dependencies alongside `imagemin-cli`.
+
+## How plugins are loaded
+
+Plugins are resolved at runtime using dynamic imports. When you specify `--plugin=pngquant`, imagemin imports `imagemin-pngquant`:
+
+```js
+const {default: _plugin} = await import(`imagemin-${plugin}`);
+```
+
+If the plugin is not installed, imagemin exits with an error:
+
+```text
+Unknown plugin: pngquant
+
+Did you forget to install the plugin?
+You can install it with:
+
+  $ npm install -g imagemin-pngquant
+```
+
+## Install an additional plugin
+
+Install plugins globally alongside `imagemin-cli`:
+
+```bash
+npm install -g imagemin-pngquant
+```
+
+## Override the default plugins
+
+Use `--plugin` (or `-p`) to replace the default plugin set. The following command uses only `pngquant` instead of the defaults:
+
+```bash
+imagemin foo.png --plugin=pngquant > foo-optimized.png
+```
+
+## Specify multiple plugins
+
+Pass `--plugin` multiple times to activate more than one plugin:
+
+```bash
+imagemin foo.png --plugin=pngquant --plugin=svgo > foo-optimized.png
+```
+
+## Pass options to a plugin
+
+Use dot notation to set per-plugin options.
+
+<Tabs>
+  <Tab title="Long form">
+    Repeat the flag for each value in an array option:
+
+    ```bash
+    imagemin foo.png --plugin.pngquant.quality=0.1 --plugin.pngquant.quality=0.2 > foo-optimized.png
+    ```
+  </Tab>
+  <Tab title="Short form (non-Windows)">
+    On non-Windows platforms, use brace expansion for array values:
+
+    ```bash
+    imagemin foo.png --plugin.pngquant.quality={0.1,0.2} > foo-optimized.png
+    ```
+
+    <Note>Brace expansion is a shell feature. It is not available on Windows Command Prompt or PowerShell.</Note>
+  </Tab>
+</Tabs>
+
+## WebP conversion example
+
+To convert a PNG to WebP, install `imagemin-webp` and pass the plugin with options:
+
+```bash
+npm install -g imagemin-webp
+```
+
+```bash
+imagemin foo.png --plugin.webp.quality=95 --plugin.webp.preset=icon > foo-icon.webp
+```
+
+This converts `foo.png` to a WebP file using a quality of `95` and the `icon` preset.
+
+## Plugin option reference
+
+<AccordionGroup>
+  <Accordion title="pngquant">
+    Install: `npm install -g imagemin-pngquant`
+
+    Pass a quality range as two values:
+
+    ```bash
+    imagemin foo.png --plugin.pngquant.quality=0.1 --plugin.pngquant.quality=0.9 > foo-optimized.png
+    ```
+  </Accordion>
+  <Accordion title="webp">
+    Install: `npm install -g imagemin-webp`
+
+    Common options: `quality`, `preset`.
+
+    ```bash
+    imagemin foo.png --plugin.webp.quality=95 --plugin.webp.preset=icon > foo-icon.webp
+    ```
+  </Accordion>
+</AccordionGroup>

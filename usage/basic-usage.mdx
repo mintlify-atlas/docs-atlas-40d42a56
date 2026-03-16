@@ -1,0 +1,62 @@
+---
+title: Basic usage
+description: Minify images from the command line by writing output to a file or a directory.
+---
+
+The `imagemin` command accepts one or more file paths or glob patterns and compresses each image using the appropriate default plugin.
+
+## Minify a single file
+
+Redirect stdout to write the compressed output to a file:
+
+```bash
+imagemin foo.png > foo-optimized.png
+```
+
+The original file is not modified. The compressed image is written to `foo-optimized.png`.
+
+## Minify multiple files to a directory
+
+Use `--out-dir` (or `-o`) to write multiple files into a destination directory:
+
+```bash
+imagemin images/* --out-dir=build
+```
+
+Imagemin preserves the original filenames. All compressed files are written to the `build` directory.
+
+<Tip>Use a glob pattern like `images/**/*` to recurse into subdirectories.</Tip>
+
+## Progress output
+
+When you specify `--out-dir`, a spinner runs while compression is in progress. When all files are done, imagemin prints a summary:
+
+```text
+3 images minified
+```
+
+No output is printed when writing to stdout — only the binary image data is written.
+
+## Specifying at least one file path
+
+You must provide at least one file path or pipe data through stdin. If you run `imagemin` without arguments in an interactive terminal, it exits with an error:
+
+```text
+Specify at least one file path
+```
+
+See [Stdin/stdout](/usage/stdin-stdout) for how to use imagemin in a pipeline.
+
+## Writing multiple files to stdout
+
+<Warning>You cannot write more than one file to stdout. If you match multiple files without `--out-dir`, imagemin exits with an error:</Warning>
+
+```text
+Cannot write multiple files to stdout, specify `--out-dir`
+```
+
+When compressing more than one file, always use `--out-dir`:
+
+```bash
+imagemin images/* --out-dir=build
+```

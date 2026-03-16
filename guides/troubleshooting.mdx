@@ -1,0 +1,139 @@
+---
+title: Troubleshooting
+description: Solutions to common problems encountered when using the imagemin CLI.
+---
+
+<AccordionGroup>
+  <Accordion title='"Unknown plugin: X" error'>
+    **Cause:** The plugin package `imagemin-X` is not installed globally.
+
+    **Fix:** Install the plugin with npm:
+
+    ```bash
+    npm install -g imagemin-X
+    ```
+
+    Replace `X` with the actual plugin name, for example:
+
+    ```bash
+    npm install -g imagemin-pngquant
+    ```
+
+    After installing, re-run your imagemin command. If the error persists, verify the package exists on npm and that your global `node_modules` is on your `PATH`.
+  </Accordion>
+
+  <Accordion title='"Specify at least one file path" error'>
+    **Cause:** You ran `imagemin` without providing any input files and without piping data via stdin.
+
+    **Fix:** Provide at least one file path or glob:
+
+    ```bash
+    imagemin images/* --out-dir=build
+    ```
+
+    Or pipe a file through stdin:
+
+    ```bash
+    cat foo.png | imagemin > foo-optimized.png
+    ```
+  </Accordion>
+
+  <Accordion title='"Cannot write multiple files to stdout, specify --out-dir"'>
+    **Cause:** You are processing more than one file but have not specified an output directory. Imagemin can only stream a single file to stdout.
+
+    **Fix:** Add the `--out-dir` flag to write output files to a directory:
+
+    ```bash
+    imagemin images/* --out-dir=build
+    ```
+
+    You can also use the short form `-o`:
+
+    ```bash
+    imagemin images/* -o build
+    ```
+  </Accordion>
+
+  <Accordion title="Output file is larger than the input">
+    **Cause:** The default plugins (`gifsicle`, `jpegtran`, `optipng`, `svgo`) are all lossless. For some images — especially those already partially optimized — lossless compression may not reduce the file size, or the overhead of metadata rewriting can slightly increase it.
+
+    **Fix:** Use a lossy plugin for more aggressive compression. For PNGs, `pngquant` typically produces much smaller files:
+
+    ```bash
+    npm install -g imagemin-pngquant
+    imagemin foo.png --plugin.pngquant.quality=0.6 --plugin.pngquant.quality=0.8 > foo-optimized.png
+    ```
+
+    <Tip>
+    Lossy compression is irreversible. Keep the original files and adjust the quality range to find an acceptable tradeoff between file size and visual quality.
+    </Tip>
+  </Accordion>
+
+  <Accordion title="Glob patterns not working">
+    **Cause:** On Windows, the shell does not expand glob patterns like `images/*` before passing them to imagemin. On all platforms, brace expansion syntax (e.g., `{0.1,0.2}`) is a shell feature and is not available in Windows cmd or PowerShell.
+
+    **Fix (Windows — quoted globs):** Pass the glob as a quoted string so imagemin handles expansion itself:
+
+    ```bash
+    imagemin "images/*" --out-dir=build
+    ```
+
+    **Fix (plugin option arrays on Windows):** Use the repeated-flag form instead of brace expansion:
+
+    ```bash
+    # Works on all platforms
+    imagemin foo.png --plugin.pngquant.quality=0.1 --plugin.pngquant.quality=0.2 > foo-optimized.png
+
+    # Non-Windows only
+    imagemin foo.png --plugin.pngquant.quality={0.1,0.2} > foo-optimized.png
+    ```
+  </Accordion>
+
+  <Accordion title="Node.js version errors">
+    **Cause:** Imagemin CLI requires Node.js 18 or later. Running it on an older version will produce syntax or compatibility errors.
+
+    **Fix:** Check your current Node.js version:
+
+    ```bash
+    node --version
+    ```
+
+    If the version is below 18, upgrade Node.js. You can use a version manager like `nvm`:
+
+    ```bash
+    nvm install 18
+    nvm use 18
+    ```
+  </Accordion>
+
+  <Accordion title="Plugin option not taking effect">
+    **Cause:** Several things can prevent a plugin option from being applied:
+
+    - The option name is misspelled.
+    - The option is not supported by that plugin version.
+    - You used brace expansion syntax on Windows, which is not expanded by the shell.
+    - A different plugin is running instead of the one you intended (remember that `--plugin` overrides all defaults).
+
+    **Fix:**
+
+    <Steps>
+      <Step title="Verify the option name">
+        Check the plugin's documentation on npm to confirm the exact option name and accepted values.
+      </Step>
+      <Step title="Use the repeated-flag syntax">
+        Avoid brace expansion and use explicit repeated flags instead:
+
+        ```bash
+        imagemin foo.png --plugin.pngquant.quality=0.1 --plugin.pngquant.quality=0.2 > foo-optimized.png
+        ```
+      </Step>
+      <Step title="Confirm only the intended plugins are active">
+        When you pass any `--plugin` flag, all default plugins are replaced. Make sure you are specifying every plugin you need:
+
+        ```bash
+        imagemin foo.png --plugin=pngquant > foo-optimized.png
+        ```
+      </Step>
+    </Steps>
+  </Accordion>
+</AccordionGroup>

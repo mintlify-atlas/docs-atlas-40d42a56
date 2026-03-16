@@ -1,0 +1,124 @@
+---
+title: Batch processing
+description: Process many images at once using imagemin CLI with glob patterns, directory output, and CI/CD integration.
+---
+
+Imagemin can process entire directories of images in a single command, making it easy to optimize large sets of files efficiently.
+
+## Process all images in a directory
+
+Use a glob pattern and the `--out-dir` flag to process every image in a folder and write the results to an output directory:
+
+```bash
+imagemin images/* --out-dir=build
+```
+
+Imagemin processes files concurrently, so large batches complete faster than sequential processing.
+
+<Note>
+The `--out-dir` flag (or `-o`) is required when processing multiple files. Without it, imagemin can only write a single file to stdout.
+</Note>
+
+## Process specific file types
+
+You can pass multiple glob patterns in a single command to target only certain formats:
+
+```bash
+imagemin images/*.png images/*.jpg --out-dir=build
+```
+
+## Preserve directory structure
+
+The `*` glob only matches files in a single directory. To recurse into subdirectories, use `**` glob patterns or combine `find` with `imagemin`.
+
+<Tabs>
+  <Tab title="Recursive glob (non-Windows)">
+    On macOS and Linux, your shell may expand `**` globs if `globstar` is enabled:
+
+    ```bash
+    # Enable globstar in bash first
+    shopt -s globstar
+    imagemin images/**/*.png --out-dir=build
+    ```
+
+    <Warning>
+    Brace expansion and `**` glob syntax is not supported on Windows cmd or PowerShell. Use the `find` approach or a CI script instead.
+    </Warning>
+  </Tab>
+  <Tab title="Using find (Unix)">
+    Use `find` to locate images and pipe each file through imagemin:
+
+    ```bash
+    find images -name '*.png' | xargs -I{} imagemin {} --out-dir=build
+    ```
+  </Tab>
+</Tabs>
+
+## CI/CD integration
+
+You can add image optimization as a step in your CI pipeline to automatically minify assets on every build or pull request.
+
+<Tabs>
+  <Tab title="GitHub Actions">
+    ```yaml .github/workflows/optimize-images.yml
+    name: Optimize images
+
+    on:
+      push:
+        paths:
+          - 'images/**'
+
+    jobs:
+      minify:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+
+          - name: Set up Node.js
+            uses: actions/setup-node@v4
+            with:
+              node-version: '18'
+
+          - name: Install imagemin CLI
+            run: npm install -g imagemin-cli
+
+          - name: Minify images
+            run: imagemin images/* --out-dir=build
+
+          - name: Upload optimized images
+            uses: actions/upload-artifact@v4
+            with:
+              name: optimized-images
+              path: build/
+    ```
+  </Tab>
+  <Tab title="Shell script">
+    ```bash optimize.sh
+    #!/usr/bin/env bash
+    set -euo pipefail
+
+    echo "Optimizing images..."
+    imagemin images/* --out-dir=build
+    echo "Done."
+    ```
+
+    Make the script executable and run it in your CI environment:
+
+    ```bash
+    chmod +x optimize.sh
+    ./optimize.sh
+    ```
+  </Tab>
+</Tabs>
+
+## Progress and output
+
+While processing, imagemin displays a spinner to indicate activity. When complete, it prints a summary showing how many images were minified:
+
+```
+✔ 42 images minified
+```
+
+<Tip>
+If you're scripting imagemin and don't want the spinner, redirect stderr or run in a non-TTY environment — the spinner is only shown in interactive terminals.
+</Tip>
